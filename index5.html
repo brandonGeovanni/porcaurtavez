@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de turnos</title>
+    <link rel="stylesheet" href="./index5.css">
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+
+<body>
+
+<div id="app">GCX3
+
+    <header>
+        <h1>Sistema de turnos de atención</h1>
+        <p>Control de atención de alumnos</p>
+        <p class="estado-sync" :class="{ 'estado-sync--error': errorSincronizacion }" role="status">
+            {{ estadoSincronizacion }}
+        </p>
+    </header>
+
+    <main class="container">
+
+        <section class="panel">
+            <h2>Escanear código QR</h2>
+
+            <button class="btn-blue" @click="iniciarEscaner">
+                Activar cámara
+            </button>
+
+            <button class="btn-red" @click="detenerEscaner">
+                Detener cámara
+            </button>
+
+            <div id="reader"></div>
+
+            <h3 v-if="mensaje">{{ mensaje }}</h3>
+        </section>
+
+        <section class="panel">
+            <h2>Registrar alumno</h2>
+
+            <form @submit.prevent="registrarAlumno">
+                <input
+                    type="text"
+                    v-model.trim="nombre"
+                    placeholder="Nombre del alumno"
+                    required
+                >
+
+                <input
+                    type="text"
+                    v-model.trim="grupo"
+                    placeholder="Grupo"
+                    required
+                >
+
+                <button type="submit" class="btn-green">
+                    Registrar alumno
+                </button>
+            </form>
+        </section>
+
+        <section class="panel">
+            <h2>Código QR del alumno</h2>
+
+            <select v-model="alumnoSeleccionado" @change="generarQR">
+                <option value="">Selecciona un alumno</option>
+
+                <option
+                    v-for="alumno in alumnos"
+                    :key="alumno.id"
+                    :value="alumno.id"
+                >
+                    {{ alumno.nombre }} - {{ alumno.grupo }}
+                </option>
+            </select>
+
+            <div id="codigoQR"></div>
+        </section>
+
+        <section class="panel">
+            <h2>QR para acceder al sistema</h2>
+
+            <p>Escanea este código para abrir la página del sistema de turnos.</p>
+
+            <div id="qrPagina"></div>
+
+            <button class="btn-blue" @click="generarQRPagina">
+                Generar QR de la página
+            </button>
+        </section>
+
+        <section class="panel">
+            <h2>Alumnos registrados</h2>
+
+            <p v-if="alumnos.length === 0">
+                No hay alumnos registrados.
+            </p>
+
+            <div
+                v-for="alumno in alumnos"
+                :key="alumno.id"
+                class="alumno"
+            >
+                <div>
+                    <strong>{{ alumno.nombre }}</strong>
+                    <p>Grupo: {{ alumno.grupo }}</p>
+                </div>
+
+                <button
+                    class="btn-red"
+                    @click="eliminarAlumno(alumno.id)"
+                >
+                    Eliminar
+                </button>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Registro de asistencias</h2>
+
+            <p>
+                Total de asistencias:
+                <strong>{{ asistencias.length }}</strong>
+            </p>
+
+            <p v-if="asistencias.length === 0">
+                Todavía no hay asistencias registradas.
+            </p>
+
+            <div
+                v-for="asistencia in asistencias"
+                :key="asistencia.id"
+                class="alumno"
+            >
+                <div>
+                    <strong>{{ asistencia.nombre }}</strong>
+                    <p>Grupo: {{ asistencia.grupo }}</p>
+                    <p>Fecha: {{ asistencia.fecha }}</p>
+                    <p>Hora: {{ asistencia.hora }}</p>
+
+                    <p v-if="asistencia.atendido" style="color: green;">
+                        ✓ Alumno atendido
+                    </p>
+
+                    <p v-else style="color: orange;">
+                        Pendiente de atención
+                    </p>
+                </div>
+
+                <button
+                    v-if="!asistencia.atendido"
+                    class="btn-green"
+                    @click="marcarAtendido(asistencia.id)"
+                >
+                    Ya te atendí
+                </button>
+
+                <button
+                    v-else
+                    class="btn-blue"
+                    disabled
+                >
+                    Atención completada
+                </button>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Sistema de turnos de atención © 2026</p>
+    </footer>
+
+</div>
+
+<script src="./index5.js"></script>
+
+</body>
+</html>
